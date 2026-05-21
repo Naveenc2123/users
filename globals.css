@@ -1,0 +1,8 @@
+/* styles/globals.css */
+/* Global styles - imported in pages/_app.tsx */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Any custom global styles go here */
