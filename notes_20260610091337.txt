@@ -1,0 +1,177 @@
+06.10 9:13 AM
+import React, { useEffect, useState } from "react";
+import { View, Text, FlatList } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export default function ListScreen() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const loadUsers = async () => {
+    const data = await AsyncStorage.getItem("users");
+    if (data) {
+      setUsers(JSON.parse(data));
+    }
+  };
+
+  return (
+    <FlatList
+      data={users}
+      keyExtractor={(item) => item.id.toString()}
+      renderItem={({ item }) => (
+        <View style={{ padding: 10 }}>
+          <Text>{item.name}</Text>
+          <Text>{item.status}</Text>
+        </View>
+      )}
+    />
+  );
+}
+
+
+
+import React, { useState } from "react";
+import { View, TextInput, FlatList, Text } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export default function SearchScreen() {
+  const [results, setResults] = useState([]);
+
+  const searchUser = async (text) => {
+    const data = await AsyncStorage.getItem("users");
+    const users = data ? JSON.parse(data) : [];
+
+    const filtered = users.filter((item) =>
+      item.name.toLowerCase().includes(text.toLowerCase())
+    );
+
+    setResults(filtered);
+  };
+
+  return (
+    <View>
+      <TextInput
+        placeholder="Search name"
+        onChangeText={searchUser}
+        style={{ borderWidth: 1, margin: 10, padding: 8 }}
+      />
+
+      <FlatList
+        data={results}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <Text style={{ padding: 10 }}>
+            {item.name} - {item.status}
+          </Text>
+        )}
+      />
+    </View>
+  );
+}
+
+
+const addUser = async () => {
+  const data = await AsyncStorage.getItem("users");
+  const users = data ? JSON.parse(data) : [];
+
+  const newUser = {
+    id: Date.now(),
+    name: "Peter",
+    status: "Active",
+  };
+
+  users.push(newUser);
+
+  await AsyncStorage.setItem("users", JSON.stringify(users));
+};
+
+
+
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  Switch,
+  Button,
+  FlatList,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export default function FilterScreen() {
+  const [users, setUsers] = useState([]);
+  const [selectedCourse, setSelectedCourse] = useState("All");
+  const [showActiveOnly, setShowActiveOnly] = useState(false);
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const loadUsers = async () => {
+    const data = await AsyncStorage.getItem("users");
+    if (data) {
+      setUsers(JSON.parse(data));
+    }
+  };
+
+  const filteredUsers = users.filter((user) => {
+    const courseMatch =
+      selectedCourse === "All" || user.course === selectedCourse;
+
+    const activeMatch =
+      !showActiveOnly || user.isActive;
+
+    return courseMatch && activeMatch;
+  });
+
+  return (
+    <View style={{ padding: 20 }}>
+      <Button
+        title="All Courses"
+        onPress={() => setSelectedCourse("All")}
+      />
+      <Button
+        title="React"
+        onPress={() => setSelectedCourse("React")}
+      />
+      <Button
+        title="Angular"
+        onPress={() => setSelectedCourse("Angular")}
+      />
+      <Button
+        title="Node"
+        onPress={() => setSelectedCourse("Node")}
+      />
+
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          marginVertical: 20,
+        }}
+      >
+        <Text>Show Active Users Only</Text>
+        <Switch
+          value={showActiveOnly}
+          onValueChange={setShowActiveOnly}
+        />
+      </View>
+
+      <FlatList
+        data={filteredUsers}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <View style={{ padding: 10, borderBottomWidth: 1 }}>
+            <Text>Name: {item.name}</Text>
+            <Text>Course: {item.course}</Text>
+            <Text>
+              Status: {item.isActive ? "Active" : "Inactive"}
+            </Text>
+          </View>
+        )}
+      />
+    </View>
+  );
+}
